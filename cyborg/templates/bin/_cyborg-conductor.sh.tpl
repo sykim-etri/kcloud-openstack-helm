@@ -17,5 +17,4 @@ limitations under the License.
 set -x
 
 exec cyborg-conductor \
-      --config-file /etc/cyborg/cyborg.conf \
-      --log-config-append  /tmp/logging-cyborg.conf
+      --config-file /etc/cyborg/cyborg.conf
