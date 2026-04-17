@@ -43,6 +43,14 @@ function start () {
     {{- end }}
   {{- end }}
 
+  {{- if .Values.conf.software.apache2.a2ensite }}
+    {{- range .Values.conf.software.apache2.a2ensite }}
+  a2ensite {{ . }}
+    {{- end }}
+  {{- else }}
+  a2ensite 000-default
+  {{- end }}
+
   if [ -f /etc/apache2/envvars ]; then
      # Loading Apache2 ENV variables
      source /etc/apache2/envvars
