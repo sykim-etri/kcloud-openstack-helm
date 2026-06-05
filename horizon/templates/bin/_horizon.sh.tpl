@@ -69,7 +69,7 @@ function start () {
   if [ -d ${PANEL_DIR} ];then
     for panel in `ls -1 ${PANEL_DIR}/_[1-9]*.py`
     do
-      ln -s ${panel} ${SITE_PACKAGES_ROOT}/openstack_dashboard/local/enabled/$(basename ${panel})
+      ln -sf ${panel} ${SITE_PACKAGES_ROOT}/openstack_dashboard/local/enabled/$(basename ${panel})
     done
   fi
   unset PANEL_DIR
@@ -77,7 +77,7 @@ function start () {
   if [ -d ${PANEL_DIR} ];then
     for panel in `ls -1 ${PANEL_DIR}/_[1-9]*.py`
     do
-      ln -s ${panel} ${SITE_PACKAGES_ROOT}/openstack_dashboard/local/enabled/$(basename ${panel})
+      ln -sf ${panel} ${SITE_PACKAGES_ROOT}/openstack_dashboard/local/enabled/$(basename ${panel})
     done
   fi
   unset PANEL_DIR
