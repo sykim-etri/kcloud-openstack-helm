@@ -46,15 +46,19 @@ jobs:
         run: |
           set -euo pipefail
           failed=""
-          # The 'openstack' umbrella chart aggregates other charts via
-          # charts/ symlinks, several of which point at ../../openstack-helm-infra
-          # (helm-toolkit, libvirt, mariadb, memcached) which is not part of this
-          # repo. It is not used by the per-service install scripts, so skip it.
-          SKIP_CHARTS="openstack"
+          # Publish only the charts the deployment actually installs. This list
+          # must match the OSH service list that install-openstack-on-k8s points
+          # at OSH_HELM_REPO_URL (10.install-openstack.sh). Unused charts and the
+          # 'openstack' umbrella (broken cross-repo symlinks) are skipped.
+          CHARTS="keystone glance heat barbican cinder placement nova neutron magnum octavia horizon cyborg"
 
-          for chart_yaml in */Chart.yaml; do
-            chart="$(dirname "$chart_yaml")"
-            case " $SKIP_CHARTS " in *" $chart "*) echo "skip ${chart} (umbrella)"; continue;; esac
+          for chart in $CHARTS; do
+            chart_yaml="$chart/Chart.yaml"
+            if [ ! -f "$chart_yaml" ]; then
+              echo "ERROR: chart not found: $chart_yaml" >&2
+              failed="${failed} ${chart}"
+              continue
+            fi
             version="$(awk '/^version:/{print $2; exit}' "$chart_yaml")"
             echo "::group::${chart} (${version})"
 
