@@ -42,15 +42,15 @@ jobs:
           echo "${{ secrets.CR_PAT_RWD }}" \
             | helm registry login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
 
-      - name: Package and push all charts
+      - name: Package and push charts
         run: |
           set -euo pipefail
           failed=""
-          # Publish only the charts the deployment actually installs. This list
-          # must match the OSH service list that install-openstack-on-k8s points
-          # at OSH_HELM_REPO_URL (10.install-openstack.sh). Unused charts and the
-          # 'openstack' umbrella (broken cross-repo symlinks) are skipped.
-          CHARTS="keystone glance heat barbican cinder placement nova neutron magnum octavia horizon cyborg"
+          # This fork carries only the charts kcloud actually customises.
+          # Currently that is cyborg (logging changes); every other service is
+          # deployed from upstream openstack-helm via the proxy at its tested
+          # version, so only cyborg is published here.
+          CHARTS="cyborg"
 
           for chart in $CHARTS; do
             chart_yaml="$chart/Chart.yaml"
@@ -109,17 +109,6 @@ jobs:
       fail-fast: false
       matrix:
         chart:
-          - keystone
-          - glance
-          - heat
-          - barbican
-          - cinder
-          - placement
-          - nova
-          - neutron
-          - magnum
-          - octavia
-          - horizon
           - cyborg
     steps:
       - name: Prune ${{ matrix.chart }} to the latest 3 versions
