@@ -94,3 +94,40 @@ jobs:
           echo "NOTE: newly created GHCR packages are private by default." >> "$GITHUB_STEP_SUMMARY"
           echo "Set each package to public once (Org > Packages > package > settings)," >> "$GITHUB_STEP_SUMMARY"
           echo "or the deploy nodes must 'helm registry login ghcr.io' before pulling." >> "$GITHUB_STEP_SUMMARY"
+
+  # Prune old chart versions in GHCR so packages don't grow unbounded.
+  # Keep the latest 3 versions per chart; only untagged (superseded) versions
+  # are removed, so a currently-tagged release is never deleted. Mirrors the
+  # image-retention approach in the service repos' docker-build workflows.
+  cleanup-charts:
+    needs: publish-charts
+    if: github.repository_owner == 'openkcloud'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        chart:
+          - keystone
+          - glance
+          - heat
+          - barbican
+          - cinder
+          - placement
+          - nova
+          - neutron
+          - magnum
+          - octavia
+          - horizon
+          - cyborg
+    steps:
+      - name: Prune ${{ matrix.chart }} to the latest 3 versions
+        uses: actions/delete-package-versions@v5
+        with:
+          owner: ${{ github.repository_owner }}
+          package-name: kcloud-openstack-helm/${{ matrix.chart }}
+          package-type: container
+          min-versions-to-keep: 3
+          delete-only-untagged-versions: true
+          token: ${{ secrets.CR_PAT_RWD }}
