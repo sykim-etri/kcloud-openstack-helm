@@ -46,8 +46,15 @@ jobs:
         run: |
           set -euo pipefail
           failed=""
+          # The 'openstack' umbrella chart aggregates other charts via
+          # charts/ symlinks, several of which point at ../../openstack-helm-infra
+          # (helm-toolkit, libvirt, mariadb, memcached) which is not part of this
+          # repo. It is not used by the per-service install scripts, so skip it.
+          SKIP_CHARTS="openstack"
+
           for chart_yaml in */Chart.yaml; do
             chart="$(dirname "$chart_yaml")"
+            case " $SKIP_CHARTS " in *" $chart "*) echo "skip ${chart} (umbrella)"; continue;; esac
             version="$(awk '/^version:/{print $2; exit}' "$chart_yaml")"
             echo "::group::${chart} (${version})"
 
